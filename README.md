@@ -8,25 +8,12 @@ MovieExplorer allows users to discover trending movies, search their favorite fi
 
 ## 🚀 Live Demo
 
-🔗 **Live Website:** *(Add your deployment link here)*
+🔗 **Live Website:** *https://movie-explorer-orcin.vercel.app/*
 
 ---
 
 ## 📸 Screenshots
 
-### 🏠 Home Page
-<img width="100%" src="screenshots/home.png"/>
-
-### 🔍 Search Results
-<img width="100%" src="screenshots/search.png"/>
-
-### 🎥 Movie Details
-<img width="100%" src="screenshots/details.png"/>
-
-### ❤️ Favorites
-<img width="100%" src="screenshots/favorites.png"/>
-
----
 
 # ✨ Features
 
@@ -234,7 +221,7 @@ Frontend Developer | AI/ML Enthusiast
 
 GitHub: https://github.com/yourusername
 
-LinkedIn: https://linkedin.com/in/yourprofile
+LinkedIn: https://www.linkedin.com/in/hemshika-gautam/
 
 ---
 
