@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover, search, and compare movies and TV shows. Movie Explorer is a premium SaaS-like client-side portal powered by TMDB API. Features favorites, voice search, trailer playback, and advanced filters.">
+    <title>Movie Explorer - Premium Movies & Series Portal</title>
+    <!-- Google Fonts - Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Loading Progress Bar -->
+    <div class="top-progress-bar" id="topProgressBar"></div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar navbar-expand-lg fixed-top transition-all" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#" id="navBrand">
+                <img src="assets/logo.png" alt="Logo" width="32" height="32" class="d-inline-block align-top rounded">
+                <span class="fw-bold tracking-wide brand-text text-gradient">MovieExplorer</span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" id="navHomeLink"><i class="bi bi-house-door-fill me-1.5"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="navFavoritesLink">
+                            <i class="bi bi-heart-fill me-1.5 text-danger"></i>Favorites
+                            <span class="badge bg-danger rounded-pill ms-1 fs-8" id="favCounter">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="navCompareLink">
+                            <i class="bi bi-shuffle me-1.5 text-primary"></i>Compare
+                            <span class="badge bg-primary rounded-pill ms-1 fs-8 d-none" id="compareCounter">0</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Search Shortcut kbd -->
+                    <span class="kbd-hint d-none d-xl-inline-block text-muted fs-8 px-2 py-1 rounded bg-dark border border-secondary border-opacity-35">
+                        Search <kbd class="bg-transparent text-white border-0 p-0 shadow-none fs-8 ms-1">Ctrl+K</kbd>
+                    </span>
+                    <!-- Theme Toggle Switch -->
+                    <div class="theme-toggle-wrapper">
+                        <input type="checkbox" class="checkbox" id="themeCheckbox" checked>
+                        <label for="themeCheckbox" class="checkbox-label">
+                            <i class="bi bi-moon-fill text-yellow-500"></i>
+                            <i class="bi bi-sun-fill text-orange-400"></i>
+                            <span class="ball"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Views Container -->
+    <main class="page-content" style="padding-top: 76px;">
+
+        <!-- 1. Home View -->
+        <div id="homeView" class="view-section active-view">
+            <!-- Hero Section with trending movie backdrop -->
+            <section class="hero-section position-relative overflow-hidden d-flex align-items-center mb-5" id="heroBackdrop">
+                <div class="hero-overlay"></div>
+                <div class="container position-relative z-index-2 py-5">
+                    <div class="row justify-content-center text-center">
+                        <div class="col-lg-8">
+                            <h1 class="display-4 fw-bold mb-2 text-white hero-title">Discover Your Next <span class="text-danger">Adventure</span></h1>
+                            <p class="lead mb-4 text-light-50 fs-5">Millions of movies, TV shows, and cast highlights. Explore now.</p>
+                            
+                            <!-- Large Centered Search Bar -->
+                            <form id="searchForm" class="search-form position-relative mx-auto mb-4" autocomplete="off">
+                                <div class="input-group input-group-lg shadow-lg rounded-pill overflow-hidden bg-glass-search">
+                                    <span class="input-group-text bg-transparent border-0 ps-4 text-muted">
+                                        <i class="bi bi-search fs-4"></i>
+                                    </span>
+                                    <input type="text" id="searchInput" class="form-control bg-transparent border-0 text-white ps-2 py-3 fs-5" placeholder="Search movies, TV shows...">
+                                    <button type="button" id="voiceSearchBtn" class="btn bg-transparent border-0 text-muted pe-2" title="Voice Search">
+                                        <i class="bi bi-mic-fill fs-5 text-danger-hover"></i>
+                                    </button>
+                                    <button type="button" id="clearSearchBtn" class="btn bg-transparent border-0 text-muted pe-3 d-none">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    </button>
+                                    <button class="btn btn-danger px-4 fs-5 fw-medium text-white search-btn-hover" type="submit" id="searchBtn">
+                                        Search
+                                    </button>
+                                </div>
+                                
+                                <!-- Suggestions Autocomplete Dropdown -->
+                                <div class="suggestions-container shadow-lg rounded-3 border-0 d-none" id="suggestionsContainer">
+                                    <div class="list-group list-group-flush" id="suggestionsList">
+                                        <!-- dynamic content -->
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- Recent Searches Tags -->
+                            <div class="recent-searches d-flex flex-wrap align-items-center justify-content-center gap-2 d-none" id="recentSearchesContainer">
+                                <span class="text-muted fs-7 me-1">Recent:</span>
+                                <div class="d-flex flex-wrap gap-2 align-items-center" id="recentSearchesList">
+                                    <!-- tags -->
+                                </div>
+                                <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none fs-7 p-0 ms-2" id="clearSearchHistoryBtn">Clear History</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Curated Horizontal Trays -->
+            <div class="container-fluid px-md-5">
+                
+                <!-- Trending Carousel Section -->
+                <section class="mb-5 position-relative" id="trendingSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-fire text-danger fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Trending Weekly</h3>
+                        </div>
+                        <!-- Controls -->
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="trendingTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="trendingTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <!-- Horizontal scroll card tray -->
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="trendingTray">
+                        <!-- dynamic items -->
+                    </div>
+                </section>
+
+                <!-- Popular Movies Container -->
+                <section class="mb-5 position-relative" id="popularSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Popular Movies</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="popularTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="popularTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="popularTray">
+                        <!-- dynamic items -->
+                    </div>
+                </section>
+
+                <!-- Now Playing Movies Container -->
+                <section class="mb-5 position-relative" id="nowPlayingSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-play-circle-fill text-success fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Now Playing in Theaters</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="nowPlayingTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="nowPlayingTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="nowPlayingTray">
+                        <!-- dynamic items -->
+                    </div>
+                </section>
+
+                <!-- Top Rated Container -->
+                <section class="mb-5 position-relative" id="topRatedSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-graph-up-arrow text-primary fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Top Rated Masterpieces</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="topRatedTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="topRatedTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="topRatedTray">
+                        <!-- dynamic items -->
+                    </div>
+                </section>
+
+                <!-- Upcoming Section -->
+                <section class="mb-5 position-relative" id="upcomingSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar-event-fill text-info fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Upcoming Releases</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="upcomingTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="upcomingTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="upcomingTray">
+                        <!-- dynamic items -->
+                    </div>
+                </section>
+
+                <!-- Continue Watching Container (dynamic) -->
+                <section class="mb-5 position-relative d-none" id="continueWatchingSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-hourglass-split text-warning fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Continue Watching</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="continueWatchingTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="continueWatchingTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="continueWatchingTray">
+                        <!-- items -->
+                    </div>
+                </section>
+
+                <!-- Recently Viewed Container (dynamic) -->
+                <section class="mb-5 position-relative d-none" id="recentlyViewedSection">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-clock-history text-secondary fs-4"></i>
+                            <h3 class="fw-bold text-white mb-0 h4">Recently Viewed</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow prev-arrow" data-target="recentlyViewedTray"><i class="bi bi-chevron-left"></i></button>
+                            <button class="btn btn-dark btn-sm rounded-circle carousel-arrow next-arrow" data-target="recentlyViewedTray"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="horizontal-scroll-tray d-flex gap-4 pb-3" id="recentlyViewedTray">
+                        <!-- items -->
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- 2. Search & Filters View -->
+        <div id="searchView" class="view-section d-none">
+            <div class="container py-4">
+                <div class="row">
+                    <!-- Filters Left Sidebar -->
+                    <div class="col-lg-3 mb-4">
+                        <div class="card border-0 bg-glass shadow-sm rounded-4 p-4 sticky-filter">
+                            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4 border-secondary border-opacity-25">
+                                <h4 class="h5 fw-bold text-white mb-0"><i class="bi bi-funnel-fill text-danger me-2"></i>Filters</h4>
+                                <button class="btn btn-link btn-sm text-danger text-decoration-none p-0 fs-7" id="btnResetFilters">Reset All</button>
+                            </div>
+                            
+                            <!-- Search filter queries -->
+                            <div class="mb-4">
+                                <label for="filterMediaType" class="form-label text-white fw-medium fs-7">Type</label>
+                                <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="filterMediaType">
+                                    <option value="movie">Movies</option>
+                                    <option value="tv">TV Shows</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="filterGenre" class="form-label text-white fw-medium fs-7">Genre</label>
+                                <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="filterGenre">
+                                    <option value="">All Genres</option>
+                                    <!-- genres injected dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="filterYear" class="form-label text-white fw-medium fs-7">Release Year</label>
+                                <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="filterYear">
+                                    <option value="">All Years</option>
+                                    <!-- years dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="filterLanguage" class="form-label text-white fw-medium fs-7">Language</label>
+                                <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="filterLanguage">
+                                    <option value="">All Languages</option>
+                                    <option value="en">English</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                    <option value="it">Italian</option>
+                                    <option value="ja">Japanese</option>
+                                    <option value="ko">Korean</option>
+                                    <option value="zh">Chinese</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="filterRating" class="form-label text-white fw-medium fs-7 d-flex justify-content-between">
+                                    <span>Min IMDb Rating</span>
+                                    <span id="ratingVal" class="text-danger fw-bold">0+</span>
+                                </label>
+                                <input type="range" class="form-range" id="filterRating" min="0" max="10" step="0.5" value="0">
+                            </div>
+
+                            <div class="mb-0">
+                                <label for="filterSort" class="form-label text-white fw-medium fs-7">Sort By</label>
+                                <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="filterSort">
+                                    <option value="popularity.desc">Most Popular</option>
+                                    <option value="vote_average.desc">Highest Rated</option>
+                                    <option value="primary_release_date.desc">Newest</option>
+                                    <option value="primary_release_date.asc">Oldest</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Content -->
+                    <div class="col-lg-9">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-3 mb-4 border-secondary border-opacity-25">
+                            <h2 class="h4 fw-bold text-white mb-0" id="searchResultsHeader">Explore Results</h2>
+                            <span class="badge bg-danger rounded-pill px-3 py-1.5 text-white fs-7" id="searchResultsCount">0 Results</span>
+                        </div>
+
+                        <!-- Skeleton Container -->
+                        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 d-none" id="searchSkeleton">
+                            <!-- Skeletons cards -->
+                            <div class="col"><div class="card border-0 bg-glass skeleton-wrapper h-100"><div class="skeleton-img"></div><div class="card-body"><div class="skeleton-text skeleton-title mb-2"></div><div class="skeleton-text skeleton-meta mb-3"></div><div class="skeleton-btn"></div></div></div></div>
+                            <div class="col"><div class="card border-0 bg-glass skeleton-wrapper h-100"><div class="skeleton-img"></div><div class="card-body"><div class="skeleton-text skeleton-title mb-2"></div><div class="skeleton-text skeleton-meta mb-3"></div><div class="skeleton-btn"></div></div></div></div>
+                            <div class="col"><div class="card border-0 bg-glass skeleton-wrapper h-100"><div class="skeleton-img"></div><div class="card-body"><div class="skeleton-text skeleton-title mb-2"></div><div class="skeleton-text skeleton-meta mb-3"></div><div class="skeleton-btn"></div></div></div></div>
+                            <div class="col"><div class="card border-0 bg-glass skeleton-wrapper h-100"><div class="skeleton-img"></div><div class="card-body"><div class="skeleton-text skeleton-title mb-2"></div><div class="skeleton-text skeleton-meta mb-3"></div><div class="skeleton-btn"></div></div></div></div>
+                        </div>
+
+                        <!-- Alerts Dynamic Container -->
+                        <div id="searchAlerts" class="mb-4"></div>
+
+                        <!-- Empty State Container -->
+                        <div class="card border-0 bg-glass p-5 text-center text-muted rounded-4 shadow-sm d-none animate-fade-in" id="emptyState">
+                            <i class="bi bi-search-heart text-danger fs-1 opacity-50 mb-3 animate-pulse"></i>
+                            <h4 class="text-white">No Matches Found</h4>
+                            <p class="max-w-md mx-auto text-light-50 mb-4">We couldn't find any movies or TV series matching your inputs. Try removing filters or updating your query.</p>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap" id="emptyStateSuggestions">
+                                <!-- quick suggestions tags -->
+                            </div>
+                        </div>
+
+                        <!-- Movies Search Grid -->
+                        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="searchResultsGrid">
+                            <!-- search results dynamic cards -->
+                        </div>
+
+                        <!-- Loading indicator during Infinite scroll load -->
+                        <div class="text-center py-5 d-none" id="infiniteLoader">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Full-Screen Details View -->
+        <div id="detailsView" class="view-section d-none position-relative">
+            <!-- Immersive Fullscreen Parallax Backdrop Overlay -->
+            <div class="details-backdrop-parallax" id="detailsBackdrop"></div>
+            <div class="details-backdrop-gradient"></div>
+            
+            <div class="container position-relative z-index-2 py-5 details-page-container">
+                <!-- Back arrow -->
+                <button class="btn btn-glass-back rounded-pill px-4 py-2 text-white mb-4 d-inline-flex align-items-center gap-2 transition-all" id="btnBackToPrevious">
+                    <i class="bi bi-arrow-left-short fs-4"></i> Back to Explorer
+                </button>
+
+                <div class="row">
+                    <!-- Poster Column -->
+                    <div class="col-lg-4 mb-4 text-center text-lg-start">
+                        <img src="" alt="" class="details-poster-img shadow-lg" id="detailPoster">
+                        <div class="d-flex flex-column gap-3 mt-4">
+                            <button class="btn btn-danger btn-lg rounded-pill fw-semibold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2" id="detailPlayTrailerBtn">
+                                <i class="bi bi-play-fill fs-4"></i>Watch Trailer
+                            </button>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-light rounded-pill flex-fill py-2.5 d-flex align-items-center justify-content-center gap-2" id="detailFavBtn">
+                                    <i class="bi bi-heart"></i> Favorite
+                                </button>
+                                <button class="btn btn-outline-light rounded-pill flex-fill py-2.5 d-flex align-items-center justify-content-center gap-2" id="detailCompareBtn">
+                                    <i class="bi bi-shuffle"></i> Compare
+                                </button>
+                            </div>
+                            <button class="btn btn-outline-light rounded-pill py-2.5 d-flex align-items-center justify-content-center gap-2" id="detailShareBtn">
+                                <i class="bi bi-share"></i> Share Movie
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Content Info Column -->
+                    <div class="col-lg-8 text-white ps-lg-5">
+                        <h2 class="display-5 fw-bold text-white mb-1" id="detailTitle">Title</h2>
+                        <p class="fst-italic text-danger fs-5 mb-3" id="detailTagline">Tagline</p>
+                        
+                        <div class="d-flex flex-wrap align-items-center gap-3 text-muted fs-7 mb-4">
+                            <span class="detail-badge-pill" id="detailReleaseYear"><i class="bi bi-calendar3 me-1"></i>Year</span>
+                            <span class="detail-badge-pill" id="detailRuntime"><i class="bi bi-clock me-1"></i>Runtime</span>
+                            <span class="detail-badge-pill" id="detailLanguage"><i class="bi bi-translate me-1"></i>Language</span>
+                            <span class="detail-badge-pill" id="detailStatus">Status</span>
+                        </div>
+
+                        <!-- Rating Badge Clouds -->
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            <div class="detail-meta-pill border-warning text-warning">
+                                <i class="bi bi-star-fill"></i>
+                                <span><strong id="detailRating">9.0</strong>/10 (<span id="detailVoteCount">1000</span> votes)</span>
+                            </div>
+                            <div class="detail-meta-pill border-info text-info">
+                                <i class="bi bi-activity"></i>
+                                <span><strong>Popularity:</strong> <span id="detailPopularity">500</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Genres Badges -->
+                        <div class="d-flex flex-wrap gap-2 mb-4" id="detailGenres">
+                            <!-- dynamic badges -->
+                        </div>
+
+                        <h5 class="fw-bold text-danger text-uppercase tracking-wider mb-2">Synopsis Overview</h5>
+                        <p class="lead-50 text-light-50 lh-lg mb-4" id="detailOverview">Overview</p>
+
+                        <!-- Box Office / Production Meta table -->
+                        <div class="row row-cols-2 g-3 mb-5 py-3 border-top border-bottom border-secondary border-opacity-25">
+                            <div class="col">
+                                <small class="text-muted d-block fs-8 text-uppercase">Budget</small>
+                                <span class="fw-bold fs-6 text-white" id="detailBudget">$0</span>
+                            </div>
+                            <div class="col">
+                                <small class="text-muted d-block fs-8 text-uppercase">Revenue</small>
+                                <span class="fw-bold fs-6 text-white" id="detailRevenue">$0</span>
+                            </div>
+                            <div class="col mt-2">
+                                <small class="text-muted d-block fs-8 text-uppercase">Director</small>
+                                <span class="fw-semibold fs-6 text-white" id="detailDirector">Director</span>
+                            </div>
+                            <div class="col mt-2">
+                                <small class="text-muted d-block fs-8 text-uppercase">Writers</small>
+                                <span class="fw-semibold fs-6 text-white" id="detailWriters">Writers</span>
+                            </div>
+                            <div class="col mt-2 col-12">
+                                <small class="text-muted d-block fs-8 text-uppercase">Production Companies</small>
+                                <span class="fw-semibold fs-6 text-white" id="detailProductionCompanies">Companies</span>
+                            </div>
+                        </div>
+
+                        <!-- Cast and Crew Scroll tray -->
+                        <div class="mb-5">
+                            <h4 class="fw-bold text-white mb-3 h5"><i class="bi bi-people-fill text-danger me-2"></i>Starring Cast</h4>
+                            <div class="horizontal-scroll-tray d-flex gap-3 pb-2" id="detailCastTray">
+                                <!-- cast cards injected -->
+                            </div>
+                        </div>
+
+                        <!-- Similar Movies -->
+                        <div class="mb-5">
+                            <h4 class="fw-bold text-white mb-3 h5"><i class="bi bi-shuffle text-danger me-2"></i>Similar Recommendations</h4>
+                            <div class="horizontal-scroll-tray d-flex gap-4 pb-2" id="detailSimilarTray">
+                                <!-- similar cards -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Movie Compare View -->
+        <div id="compareView" class="view-section d-none">
+            <div class="container py-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4 border-secondary border-opacity-25">
+                    <h2 class="h4 fw-bold text-white mb-0"><i class="bi bi-shuffle text-primary me-2"></i>Compare Movies</h2>
+                    <button class="btn btn-outline-danger btn-sm rounded-pill" id="btnClearComparison">Clear Comparison</button>
+                </div>
+
+                <!-- Empty Comparison State -->
+                <div class="card border-0 bg-glass p-5 text-center text-muted rounded-4 shadow-sm" id="emptyCompareState">
+                    <i class="bi bi-shuffle text-primary fs-1 opacity-50 mb-3 animate-pulse"></i>
+                    <h4 class="text-white">Comparison list is empty</h4>
+                    <p class="max-w-md mx-auto mb-0 text-light-50">Browse movies, tap the comparison ( <i class="bi bi-shuffle"></i> ) icon on any details page or card to compare two films side-by-side.</p>
+                </div>
+
+                <!-- Comparison Table -->
+                <div class="table-responsive d-none" id="compareTableContainer">
+                    <table class="table table-bordered compare-table text-white align-middle">
+                        <thead>
+                            <tr class="table-dark-header border-secondary border-opacity-25">
+                                <th style="width: 20%;" class="text-muted">Feature</th>
+                                <th style="width: 40%;" class="text-center" id="compareCol1Title">Movie 1</th>
+                                <th style="width: 40%;" class="text-center" id="compareCol2Title">Movie 2</th>
+                            </tr>
+                        </thead>
+                        <tbody id="compareTableBody">
+                            <!-- Comparison table rows injected by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Favorites View -->
+        <div id="favoritesView" class="view-section d-none">
+            <div class="container py-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4 border-secondary border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-heart-fill text-danger fs-3"></i>
+                        <h2 class="h3 fw-bold text-white mb-0">My Favorites</h2>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm rounded-pill d-none" id="clearAllFavoritesBtn">
+                        <i class="bi bi-trash-fill me-1"></i>Clear All
+                    </button>
+                </div>
+
+                <!-- Empty Favorites -->
+                <div class="card border-0 bg-glass p-5 text-center text-muted rounded-4 shadow-sm" id="emptyFavoritesContainer">
+                    <i class="bi bi-bookmark-heart text-danger fs-1 opacity-50 mb-3 animate-pulse"></i>
+                    <h4 class="text-white">Your favorites list is empty!</h4>
+                    <p class="max-w-md mx-auto mb-0 text-light-50">Search for movies, tap the heart (❤️) icon on posters, and curate your personalized collection here.</p>
+                </div>
+
+                <!-- Favorites Grid -->
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 d-none" id="favoritesGrid">
+                    <!-- favorites dynamic cards -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer py-4 mt-5 border-top border-secondary border-opacity-20 bg-darker">
+        <div class="container">
+            <div class="row align-items-center justify-content-between">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <p class="mb-0 text-muted">&copy; 2026 <span class="text-gradient fw-semibold">MovieExplorer</span>. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="mb-0 text-muted">Powered by <a href="https://www.themoviedb.org/" target="_blank" class="text-light-50 text-decoration-none text-danger-hover">TMDB API</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button type="button" class="btn btn-danger btn-lg rounded-circle shadow-lg d-flex align-items-center justify-content-center" id="btnBackToTop" title="Back to Top">
+        <i class="bi bi-arrow-up-short fs-2"></i>
+    </button>
+
+    <!-- YouTube Trailer Modal -->
+    <div class="modal fade" id="trailerModal" tabindex="-1" aria-labelledby="trailerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 bg-darker shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom border-secondary border-opacity-15 py-2 px-3">
+                    <h6 class="modal-title fw-bold text-white" id="trailerModalLabel"><i class="bi bi-play-circle-fill text-danger me-2"></i>Watch Trailer</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" id="btnTrailerClose"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen id="trailerIframe"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Search Dictation Listening Modal Overlay -->
+    <div class="modal fade" id="voiceSearchModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 320px;">
+            <div class="modal-content border-0 bg-glass text-center p-4 rounded-4 shadow-lg">
+                <div class="d-flex flex-column align-items-center gap-3">
+                    <div class="mic-wave-container my-3">
+                        <div class="mic-pulsing-ring"></div>
+                        <div class="mic-circle bg-danger text-white d-flex align-items-center justify-content-center">
+                            <i class="bi bi-mic-fill fs-2 animate-pulse"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-white fw-bold mb-1">Listening...</h5>
+                    <p class="text-muted fs-7 mb-3">Speak the movie or TV show title clearly</p>
+                    <div class="w-100 fs-6 text-white fst-italic px-2 text-truncate" id="dictatedText">"..."</div>
+                    <button class="btn btn-outline-light btn-sm rounded-pill px-4 mt-3" id="btnVoiceCancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 1100;"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery 3.7.1 -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Configuration -->
+    <script src="js/config.js"></script>
+    <!-- Upgraded Logic JS -->
+    <script src="js/app.js"></script>
+</body>
+</html>
